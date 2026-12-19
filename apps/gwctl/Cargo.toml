@@ -1,0 +1,15 @@
+[package]
+name = "gwctl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gateway-api.workspace = true
+gateway-core.workspace = true
+clap.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+windows-sys.workspace = true
+

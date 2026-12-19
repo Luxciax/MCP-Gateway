@@ -1,0 +1,17 @@
+[package]
+name = "gateway-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono.workspace = true
+gateway-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+tokio.workspace = true
+windows-sys.workspace = true
+anyhow.workspace = true
+windows-service.workspace = true

@@ -1,0 +1,47 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/gateway-core",
+    "crates/gateway-api",
+    "crates/gateway-storage",
+    "crates/gateway-oauth",
+    "crates/gateway-proxy",
+    "apps/gatewayd",
+    "apps/gwctl",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["MCP Gateway Contributors"]
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+chrono = { version = "0.4", features = ["serde"] }
+url = "2"
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+gateway-core = { path = "crates/gateway-core" }
+gateway-api = { path = "crates/gateway-api" }
+gateway-storage = { path = "crates/gateway-storage" }
+gateway-oauth = { path = "crates/gateway-oauth" }
+gateway-proxy = { path = "crates/gateway-proxy" }
+tokio = { version = "1", features = ["full"] }
+tokio-util = "0.7"
+axum = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls","json","stream"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+aes-gcm = "0.10"
+rand = "0.8"
+sha2 = "0.10"
+base64 = "0.22"
+argon2 = "0.5"
+anyhow = "1"
+subtle = "2"
+clap = { version = "4", features = ["derive"] }
+futures-util = "0.3"
+windows-sys = { version = "0.61", features = ["Win32_Foundation","Win32_Security","Win32_Security_Authorization","Win32_System_Threading","Win32_System_Console","Win32_System_Pipes","Win32_Security_Cryptography","Win32_Storage_FileSystem"] }
+windows-service = "0.8"
+zeroize = "1"

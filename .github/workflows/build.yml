@@ -1,0 +1,84 @@
+name: Build Windows Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Windows x64 (gatewayd + gwctl + Tauri Desktop)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust workspace dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/desktop/pnpm-lock.yaml
+
+      - name: Build Rust backend binaries (gatewayd & gwctl)
+        shell: pwsh
+        run: cargo build --release --bin gatewayd --bin gwctl
+
+      - name: Install desktop frontend dependencies
+        shell: pwsh
+        working-directory: apps/desktop
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Tauri 2 desktop app & MSI installer
+        shell: pwsh
+        working-directory: apps/desktop
+        run: pnpm tauri build
+
+      - name: Package Windows x64 release artifacts
+        shell: pwsh
+        run: |
+          $stage = "dist-artifacts\portable"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "target\release\gatewayd.exe" $stage
+          Copy-Item "target\release\gwctl.exe" $stage
+          Copy-Item "apps\desktop\src-tauri\target\release\mcp-gateway-desktop.exe" $stage
+          Copy-Item "README.md" $stage
+          Copy-Item "apps\desktop\THIRD_PARTY_NOTICES.md" $stage
+          Compress-Archive -Path "$stage\*" -DestinationPath "dist-artifacts\mcp-gateway-windows-x64.zip" -Force
+
+          $msiFiles = Get-ChildItem -Path "apps\desktop\src-tauri\target\release\bundle\msi\*.msi" -ErrorAction SilentlyContinue
+          foreach ($msi in $msiFiles) {
+            Copy-Item $msi.FullName "dist-artifacts\"
+          }
+          Remove-Item -Recurse -Force $stage
+          Get-ChildItem "dist-artifacts"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-gateway-windows-x64
+          path: dist-artifacts/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist-artifacts/*
+          generate_release_notes: true

@@ -1,0 +1,20 @@
+[package]
+name = "gateway-proxy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gateway-storage.workspace = true
+gateway-core.workspace = true
+gateway-api.workspace = true
+gateway-oauth.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+axum.workspace = true
+reqwest.workspace = true
+futures-util.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+url.workspace = true
+

@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "mcp-gateway-desktop"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[lib]
+name = "mcp_gateway_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+gateway-api = { path = "../../../crates/gateway-api" }
+gateway-core = { path = "../../../crates/gateway-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+tokio = { version = "1", features = ["sync", "time"] }
